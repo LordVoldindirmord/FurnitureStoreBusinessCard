@@ -1,0 +1,56 @@
+@model CreateConsultationRequest
+@{
+    ViewData["Title"] = "Заявка на консультацию";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Consultation/consultation.css" asp-append-version="true" />
+}
+
+<div class="consultation-page">
+    <div class="consultation-card">
+        <div class="consultation-card__header">
+            <h1 class="consultation-card__title">Заявка на консультацию</h1>
+            <p class="consultation-card__subtitle">Оставьте контакты — мы перезвоним и ответим на вопросы</p>
+        </div>
+
+        <div asp-validation-summary="ModelOnly" class="admin-summary"></div>
+
+        <form asp-action="Create" method="post" class="admin-form">
+            @Html.AntiForgeryToken()
+
+            <div class="admin-field">
+                <label asp-for="ClientName" class="admin-field__label">Имя</label>
+                <input asp-for="ClientName" class="admin-input" placeholder="Как к вам обращаться" />
+                <span asp-validation-for="ClientName" class="admin-field__error"></span>
+            </div>
+
+            <div class="admin-field">
+                <label asp-for="Phone" class="admin-field__label">Телефон</label>
+                <input asp-for="Phone" class="admin-input" placeholder="+7 (___) ___-__-__" />
+                <span asp-validation-for="Phone" class="admin-field__error"></span>
+            </div>
+
+            <div class="admin-field">
+                <label asp-for="Email" class="admin-field__label">Электронная почта <span class="admin-field__optional">(необязательно)</span></label>
+                <input asp-for="Email" class="admin-input" placeholder="name@example.com" />
+                <span asp-validation-for="Email" class="admin-field__error"></span>
+            </div>
+
+            <div class="admin-field">
+                <label asp-for="Message" class="admin-field__label">Сопроводительное письмо <span class="admin-field__optional">(необязательно)</span></label>
+                <textarea asp-for="Message" class="admin-textarea" rows="4" placeholder="Расскажите, что вас интересует"></textarea>
+                <span asp-validation-for="Message" class="admin-field__error"></span>
+            </div>
+
+            <div class="admin-actions">
+                <button type="submit" class="admin-btn admin-btn--primary">Отправить заявку</button>
+                <a asp-controller="Portfolio" asp-action="DashboardProjects" class="admin-btn admin-btn--outline">На главную</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,77 @@
+.consultation-page {
+    display: flex;
+    justify-content: center;
+    padding: 1rem 0 2rem;
+}
+
+.consultation-card {
+    width: min(100% - 2rem, 34rem);
+    background: var(--site-surface);
+    border: 1px solid var(--site-border);
+    border-radius: var(--site-radius);
+    box-shadow: var(--site-shadow);
+    padding: 1.5rem;
+}
+
+.consultation-card__header {
+    margin-bottom: 1.25rem;
+}
+
+.consultation-card__title {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--site-accent-deep);
+}
+
+.consultation-card__subtitle {
+    margin: 0.4rem 0 0;
+    color: var(--site-muted);
+    font-size: 0.9375rem;
+}
+
+.consultation-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+}
+
+.consultation-filters .admin-field {
+    min-width: 12rem;
+}
+
+.consultation-table__email,
+.consultation-table__meta {
+    color: var(--site-muted);
+    font-size: 0.8125rem;
+    margin-top: 0.15rem;
+}
+
+.consultation-table__message {
+    max-width: 18rem;
+    white-space: pre-wrap;
+}
+
+.consultation-table__row--processed {
+    opacity: 0.75;
+}
+
+.consultation-badge {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.consultation-badge--new {
+    background: #fdf0ee;
+    color: #a33b2a;
+}
+
+.consultation-badge--done {
+    background: #e8f2e4;
+    color: #3d6b3a;
+}

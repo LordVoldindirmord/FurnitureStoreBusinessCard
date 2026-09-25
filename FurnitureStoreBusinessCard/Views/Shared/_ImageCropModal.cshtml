@@ -1,0 +1,18 @@
+<div class="crop-modal" id="image-crop-modal" hidden>
+    <div class="crop-modal__backdrop" data-crop-close></div>
+    <div class="crop-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="crop-modal-title">
+        <div class="crop-modal__header">
+            <h2 class="crop-modal__title" id="crop-modal-title">Обрезка изображения для карточки</h2>
+            <p class="crop-modal__subtitle">Выберите область 4:3 — она будет показана на главной странице портфолио. Полное изображение сохранится для страницы проекта.</p>
+        </div>
+
+        <div class="crop-modal__body">
+            <img id="crop-source-image" alt="Исходное изображение" class="crop-modal__image" />
+        </div>
+
+        <div class="crop-modal__actions">
+            <button type="button" class="admin-btn admin-btn--outline" data-crop-close>Отмена</button>
+            <button type="button" class="admin-btn admin-btn--primary" id="crop-confirm-btn">Применить обрезку</button>
+        </div>
+    </div>
+</div>

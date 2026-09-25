@@ -1,0 +1,111 @@
+@model IEnumerable<ConsultationRequestResponse>
+@{
+    ViewData["Title"] = "Заявки на консультацию";
+    var requests = Model?.ToList() ?? new List<ConsultationRequestResponse>();
+    var isProcessed = Context.Request.Query["IsProcessed"].ToString();
+    var isNewestFirst = Context.Request.Query["IsNewestFirst"].ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Consultation/consultation.css" asp-append-version="true" />
+}
+
+<div class="admin-page consultation-admin">
+    <div class="admin-page__header">
+        <div>
+            <h1 class="admin-page__title">Заявки</h1>
+            <p class="admin-page__subtitle">Управление заявками на консультацию</p>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <form asp-action="Index" method="get" class="consultation-filters">
+            <div class="admin-field">
+                <label class="admin-field__label" for="IsProcessed">Статус</label>
+                <select id="IsProcessed" name="IsProcessed" class="admin-select">
+                    <option value="">Все</option>
+                    <option value="false" selected="@(isProcessed == "false" ? "selected" : null)">Не обработаны</option>
+                    <option value="true" selected="@(isProcessed == "true" ? "selected" : null)">Обработаны</option>
+                </select>
+            </div>
+
+            <div class="admin-field">
+                <label class="admin-field__label" for="IsNewestFirst">Сортировка</label>
+                <select id="IsNewestFirst" name="IsNewestFirst" class="admin-select">
+                    <option value="true" selected="@(isNewestFirst != "false" ? "selected" : null)">Сначала новые</option>
+                    <option value="false" selected="@(isNewestFirst == "false" ? "selected" : null)">Сначала старые</option>
+                </select>
+            </div>
+
+            <button type="submit" class="admin-btn admin-btn--outline">Применить</button>
+        </form>
+    </div>
+
+    <div class="admin-card">
+        @if (requests.Count == 0)
+        {
+            <p class="admin-empty">Заявок не найдено.</p>
+        }
+        else
+        {
+            <div class="admin-table-wrap">
+                <table class="admin-table consultation-table">
+                    <thead>
+                        <tr>
+                            <th>Клиент</th>
+                            <th>Контакты</th>
+                            <th>Сообщение</th>
+                            <th>Дата</th>
+                            <th>Статус</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var request in requests)
+                        {
+                            <tr class="@(request.IsProcessed ? "consultation-table__row--processed" : "")">
+                                <td>@request.ClientName</td>
+                                <td>
+                                    <div>@request.Phone</div>
+                                    @if (!string.IsNullOrWhiteSpace(request.Email))
+                                    {
+                                        <div class="consultation-table__email">@request.Email</div>
+                                    }
+                                </td>
+                                <td class="consultation-table__message">@(request.Message ?? "—")</td>
+                                <td>@request.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    @if (request.IsProcessed)
+                                    {
+                                        <span class="consultation-badge consultation-badge--done">Обработана</span>
+                                        @if (request.ProcessedAt.HasValue)
+                                        {
+                                            <div class="consultation-table__meta">@request.ProcessedAt.Value.ToString("dd.MM.yyyy HH:mm")</div>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(request.ProcessedByEmail))
+                                        {
+                                            <div class="consultation-table__meta">@request.ProcessedByEmail</div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="consultation-badge consultation-badge--new">Новая</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!request.IsProcessed)
+                                    {
+                                        <form asp-action="MarkAsProcessed" asp-route-id="@request.Id" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="admin-btn admin-btn--primary admin-btn--sm">Обработать</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

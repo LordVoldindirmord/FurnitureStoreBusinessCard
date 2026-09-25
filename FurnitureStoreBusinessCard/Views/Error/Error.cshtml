@@ -1,0 +1,31 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Ошибка";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Error/error.css" asp-append-version="true" />
+}
+
+<div class="error-page">
+    <div class="error-card">
+        <p class="error-code">500</p>
+        <h1 class="error-title">Что-то пошло не так</h1>
+        <p class="error-description">
+            При обработке запроса произошла ошибка. Попробуйте обновить страницу или вернуться позже.
+        </p>
+
+        @if (Model.ShowRequestId)
+        {
+            <p class="error-request-id">
+                <span>Идентификатор запроса:</span>
+                <code>@Model.RequestId</code>
+            </p>
+        }
+
+        <div class="error-actions">
+            <a class="site-btn site-btn--primary error-action" href="/">На главную</a>
+            <a class="site-btn site-btn--outline error-action" asp-controller="Auth" asp-action="Login">Войти</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,41 @@
+@model UpdateCategoryRequest
+@{
+    ViewData["Title"] = "Редактирование категории";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Category/categories.css" asp-append-version="true" />
+}
+
+<div class="admin-page category-page">
+    <div class="admin-page__header">
+        <div>
+            <h1 class="admin-page__title">Редактирование категории</h1>
+            <p class="admin-page__subtitle">Изменение названия категории</p>
+        </div>
+        <a asp-action="GetAllCategories" class="admin-btn admin-btn--outline">Отмена</a>
+    </div>
+
+    <div class="admin-card">
+        <div asp-validation-summary="ModelOnly" class="admin-summary"></div>
+
+        <form asp-controller="Category" asp-action="Edit" asp-route-id="@Model.Id" method="post" class="admin-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+
+            <div class="admin-field">
+                <label asp-for="Name" class="admin-field__label"></label>
+                <input asp-for="Name" class="admin-input" />
+                <span asp-validation-for="Name" class="admin-field__error"></span>
+            </div>
+
+            <div class="admin-actions">
+                <button type="submit" class="admin-btn admin-btn--primary">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

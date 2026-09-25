@@ -1,0 +1,105 @@
+@model BaseResponse<ProjectDetailResponse>
+@{
+    ViewData["Title"] = Model.Data?.Title ?? "Проект";
+    var project = Model.Data;
+    var error = ViewData["Error"] as string;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Portfolio/portfolio.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/Portfolio/portfolio-gallery.js" asp-append-version="true"></script>
+}
+
+<div class="portfolio-page portfolio-detail-page">
+    <div class="portfolio-detail__nav">
+        <a asp-action="DashboardProjects" class="portfolio-back-link">← Все работы</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(error) || project == null)
+    {
+        <div class="portfolio-alert portfolio-alert--error">@(error ?? "Проект не найден")</div>
+    }
+    else
+    {
+        <article class="portfolio-detail">
+            <header class="portfolio-detail__header">
+                <h1 class="portfolio-detail__title">@project.Title</h1>
+            </header>
+
+            @{
+                var galleryImages = project.Images.ToList();
+                var slides = galleryImages.Count > 0
+                    ? galleryImages.Select(image => image.ImagePath).ToList()
+                    : string.IsNullOrWhiteSpace(project.MainImage)
+                        ? new List<string>()
+                        : new List<string> { project.MainImage };
+            }
+
+            <div class="portfolio-detail__layout">
+                @if (slides.Count > 0)
+                {
+                    <div class="portfolio-detail__gallery" data-portfolio-gallery>
+                        <div class="portfolio-detail__viewer">
+                            @if (slides.Count > 1)
+                            {
+                                <button type="button" class="portfolio-detail__arrow portfolio-detail__arrow--prev" data-portfolio-prev aria-label="Предыдущее фото">&#8249;</button>
+                            }
+
+                            <div class="portfolio-detail__slides" data-portfolio-slides tabindex="0" aria-label="Галерея проекта">
+                                @for (var i = 0; i < slides.Count; i++)
+                                {
+                                    <div class="portfolio-detail__slide">
+                                        <img src="~/@slides[i]"
+                                             alt="@project.Title — фото @(i + 1)"
+                                             class="portfolio-detail__main-image"
+                                             data-lightbox="project-gallery"
+                                             loading="@(i == 0 ? "eager" : "lazy")" />
+                                    </div>
+                                }
+                            </div>
+
+                            @if (slides.Count > 1)
+                            {
+                                <button type="button" class="portfolio-detail__arrow portfolio-detail__arrow--next" data-portfolio-next aria-label="Следующее фото">&#8250;</button>
+                                <div class="portfolio-detail__counter" data-portfolio-counter aria-live="polite">1 / @slides.Count</div>
+                                <p class="portfolio-detail__swipe-hint">Листайте пальцем</p>
+                            }
+                        </div>
+
+                        @if (slides.Count > 1)
+                        {
+                            <div class="portfolio-detail__thumbs" data-portfolio-thumbs>
+                                @for (var i = 0; i < slides.Count; i++)
+                                {
+                                    <button type="button"
+                                            class="portfolio-detail__thumb-btn@(i == 0 ? " is-active" : "")"
+                                            data-portfolio-thumb="@i"
+                                            aria-label="Показать фото @(i + 1)"
+                                            aria-current="@(i == 0 ? "true" : "false")">
+                                        <img src="~/@slides[i]" alt="" class="portfolio-detail__thumb" loading="lazy" />
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(project.FullDescription))
+                {
+                    <div class="portfolio-detail__description" data-lightbox-container="project-description">
+                        @Html.Raw(project.FullDescription)
+                    </div>
+                }
+            </div>
+        </article>
+
+        <section class="portfolio-cta">
+            <h2 class="portfolio-cta__title">Хотите так же?</h2>
+            <p class="portfolio-cta__text">Оставьте заявку — мы свяжемся и обсудим ваш проект.</p>
+            <a asp-controller="Consultation" asp-action="Create" class="site-btn site-btn--primary portfolio-cta__btn">Получить консультацию</a>
+        </section>
+    }
+</div>

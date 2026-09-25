@@ -1,0 +1,80 @@
+﻿Middleware для логирования в txt
+
+csharp
+using System.Text;
+
+namespace FurnitureStoreBusinessCard.API.Middleware;
+
+public class ExceptionLoggingMiddleware
+{
+    private readonly RequestDelegate _next;
+    private readonly string _logPath;
+
+    public ExceptionLoggingMiddleware(RequestDelegate next, IWebHostEnvironment env)
+    {
+        _next = next;
+        _logPath = Path.Combine(env.ContentRootPath, "Logs", "errors.txt");
+    }
+
+    public async Task InvokeAsync(HttpContext context)
+    {
+        try
+        {
+            await _next(context);
+        }
+        catch (Exception ex)
+        {
+            await LogToFileAsync(context, ex);
+
+            context.Response.StatusCode = 500;
+            context.Response.ContentType = "application/json";
+            await context.Response.WriteAsync(
+                "{\"statusCode\":500,\"description\":\"Внутренняя ошибка сервера\"}");
+        }
+    }
+
+    private async Task LogToFileAsync(HttpContext context, Exception ex)
+    {
+        var dir = Path.GetDirectoryName(_logPath);
+        if (!Directory.Exists(dir))
+            Directory.CreateDirectory(dir!);
+
+        var sb = new StringBuilder();
+        sb.AppendLine("========================================");
+        sb.AppendLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}]");
+        sb.AppendLine($"Method: {context.Request.Method}");
+        sb.AppendLine($"Path: {context.Request.Path}");
+        sb.AppendLine($"Query: {context.Request.QueryString}");
+        sb.AppendLine($"User: {context.User?.Identity?.Name ?? "anonymous"}");
+        sb.AppendLine($"Exception: {ex.GetType().FullName}");
+        sb.AppendLine($"Message: {ex.Message}");
+        sb.AppendLine($"StackTrace: {ex.StackTrace}");
+        sb.AppendLine("========================================");
+        sb.AppendLine();
+
+        await File.AppendAllTextAsync(_logPath, sb.ToString(), Encoding.UTF8);
+    }
+}
+Регистрация в Program.cs (порядок важен — middleware должно быть самым первым)
+
+csharp
+app.UseMiddleware<ExceptionLoggingMiddleware>();
+
+app.UseHttpsRedirection();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+Что это даёт:
+
+Сервисы остаются чистыми, без try-catch
+
+Все необработанные исключения логируются в Logs/errors.txt
+
+Клиент всегда получает безопасное 500 сообщение
+
+В логах — метод, путь, пользователь, стектрейс
+
+Работает и в продакшене
+
+Единственное — если хочешь и в сервисах иногда логировать предупреждения (не ошибки), можно добавить ILogger<T> точечно. Но для ошибок — middleware полностью закрывает вопрос.

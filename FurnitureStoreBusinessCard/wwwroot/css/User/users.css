@@ -1,0 +1,47 @@
+.users-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+}
+
+.users-filter .admin-field {
+    flex: 1;
+    min-width: 14rem;
+}
+
+.users-inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.admin-select--sm {
+    width: auto;
+    min-width: 7rem;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.8125rem;
+}
+
+.users-table__row--blocked {
+    opacity: 0.7;
+}
+
+.users-badge {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.users-badge--active {
+    background: #e8f2e4;
+    color: #3d6b3a;
+}
+
+.users-badge--blocked {
+    background: #fdf0ee;
+    color: #a33b2a;
+}

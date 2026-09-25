@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/DAL/">
+    <Project Path="FurnitureStoreBusinessCard.DAL/FurnitureStoreBusinessCard.DAL.csproj" Id="49d98594-de32-4585-9fe7-d4493ebbcccb" />
+  </Folder>
+  <Folder Name="/Domain/">
+    <Project Path="FurnitureStoreBusinessCard.Domain/FurnitureStoreBusinessCard.Domain.csproj" Id="0ac27143-9822-4468-8968-63c989896f21" />
+  </Folder>
+  <Folder Name="/Service/">
+    <Project Path="FurnitureStoreBusinessCard.Service/FurnitureStoreBusinessCard.Service.csproj" Id="8266e1ec-01e5-475c-8ae8-3e3045691f84" />
+  </Folder>
+  <Folder Name="/Tests/" />
+  <Project Path="FurnitureStoreBusinessCard/FurnitureStoreBusinessCard.csproj" />
+</Solution>

@@ -1,0 +1,93 @@
+@model CreateProjectFormModel
+@{
+    ViewData["Title"] = "Новый проект";
+    var categories = ViewBag.Categories as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Project/projects.css" asp-append-version="true" />
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" rel="stylesheet" />
+}
+
+<div class="admin-page project-page">
+    <div class="admin-page__header">
+        <div>
+            <h1 class="admin-page__title">Новый проект</h1>
+            <p class="admin-page__subtitle">Загрузите одно изображение: обрежьте его для карточки, полная версия сохранится для страницы проекта</p>
+        </div>
+        <a asp-action="Index" class="admin-btn admin-btn--outline">Отмена</a>
+    </div>
+
+    <div class="admin-card">
+        <div asp-validation-summary="ModelOnly" class="admin-summary"></div>
+
+        <form asp-action="Create" method="post" enctype="multipart/form-data" class="admin-form" data-image-crop-form>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="CroppedImageBase64" data-crop-result />
+
+            <div class="admin-field">
+                <label asp-for="CategoryId" class="admin-field__label"></label>
+                <select asp-for="CategoryId" asp-items="categories" class="admin-select">
+                    <option value="">— Выберите категорию —</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="admin-field__error"></span>
+            </div>
+
+            <div class="admin-field">
+                <label asp-for="Title" class="admin-field__label"></label>
+                <input asp-for="Title" class="admin-input" />
+                <span asp-validation-for="Title" class="admin-field__error"></span>
+            </div>
+
+            <div class="admin-field">
+                <label asp-for="ShortDescription" class="admin-field__label"></label>
+                <input asp-for="ShortDescription" class="admin-input" />
+                <span asp-validation-for="ShortDescription" class="admin-field__error"></span>
+            </div>
+
+            <div class="admin-field">
+                <label asp-for="FullDescription" class="admin-field__label"></label>
+                <div class="quill-editor-wrap" data-quill>
+                    <textarea asp-for="FullDescription"></textarea>
+                </div>
+            </div>
+
+            <div class="admin-field">
+                <label asp-for="SourceImage" class="admin-field__label"></label>
+                <div class="image-dropzone" data-image-dropzone>
+                    <input asp-for="SourceImage" type="file" class="image-dropzone__input" accept="image/*" data-crop-source />
+                    <div class="image-dropzone__content">
+                        <span class="image-dropzone__icon" aria-hidden="true">&#128247;</span>
+                        <p class="image-dropzone__text">
+                            Перетащите изображение сюда или
+                            <button type="button" class="image-dropzone__browse" data-dropzone-browse>выберите файл</button>
+                        </p>
+                        <p class="image-dropzone__hint">После загрузки откроется окно обрезки для карточки 4:3</p>
+                        <p class="image-dropzone__filename" data-dropzone-filename hidden></p>
+                    </div>
+                </div>
+                <span asp-validation-for="SourceImage" class="admin-field__error"></span>
+            </div>
+
+            <div class="admin-field">
+                <span class="admin-field__label">Превью карточки</span>
+                <img data-crop-preview class="project-crop-preview" alt="Превью обрезанного изображения" hidden />
+            </div>
+
+            <div class="admin-actions">
+                <button type="submit" class="admin-btn admin-btn--primary">Создать проект</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<partial name="_ImageCropModal" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+    <script src="~/js/shared/quill-init.js" asp-append-version="true"></script>
+    <script src="~/js/Project/image-cropper.js" asp-append-version="true"></script>
+}

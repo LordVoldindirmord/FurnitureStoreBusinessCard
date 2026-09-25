@@ -1,0 +1,153 @@
+@model ProjectAdminResponse
+@{
+    ViewData["Title"] = Model.Title;
+    var assignModel = ViewBag.AssignCategory as AssignCategoryFormModel;
+    var allCategories = ViewBag.AllCategories as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+    var images = Model.Images.OrderBy(i => i.DisplayOrder).ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Project/projects.css" asp-append-version="true" />
+}
+
+<div class="admin-page project-page">
+    <div class="admin-page__header">
+        <div>
+            <h1 class="admin-page__title">@Model.Title</h1>
+            <p class="admin-page__subtitle">Категория: @Model.CategoryName · Создан: @Model.CreatedAt.ToString("dd.MM.yyyy")</p>
+        </div>
+        <div class="admin-actions">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="admin-btn admin-btn--outline">Редактировать</a>
+            <a asp-action="Index" class="admin-btn admin-btn--outline">К списку</a>
+        </div>
+    </div>
+
+    <div class="admin-card project-details">
+        <div class="project-details__main">
+            <img src="~/@Model.MainImage" alt="@Model.Title" class="project-details__main-image" data-lightbox="project-gallery" />
+            <div class="project-details__text">
+                @if (!string.IsNullOrWhiteSpace(Model.ShortDescription))
+                {
+                    <p class="project-details__short">@Model.ShortDescription</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.FullDescription))
+                {
+                    <div class="project-details__full" data-lightbox-container="project-description">@Html.Raw(Model.FullDescription)</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (assignModel != null)
+    {
+        <div class="admin-card">
+            <h2 class="admin-card__title">Перенос в другую категорию</h2>
+            <p class="project-assign__hint">Текущая категория: <strong>@assignModel.CurrentCategoryName</strong></p>
+
+            <form asp-action="AssignCategory" asp-route-id="@Model.Id" method="post" class="admin-form project-assign-form">
+                @Html.AntiForgeryToken()
+
+                <div class="admin-field">
+                    <label class="admin-field__label" for="NewCategoryId">Новая категория</label>
+                    <select id="NewCategoryId" name="NewCategoryId" class="admin-select" required>
+                        <option value="">— Выберите категорию —</option>
+                        @foreach (var category in allCategories.Where(c => c.Text != assignModel.CurrentCategoryName))
+                        {
+                            <option value="@category.Value">@category.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="admin-actions">
+                    <button type="submit" class="admin-btn admin-btn--primary"
+                            onclick="return confirm('Перенести проект в выбранную категорию?');">
+                        Перенести
+                    </button>
+                </div>
+            </form>
+        </div>
+    }
+
+    <div class="admin-card">
+        <h2 class="admin-card__title">Галерея (@Model.ImagesCount)</h2>
+
+        @if (images.Count > 0)
+        {
+            <p class="sortable-hint">Перетащите изображения для изменения порядка в галерее этого проекта.</p>
+
+            <form id="image-reorder-form" asp-controller="ProjectImage" asp-action="ReorderImages" asp-route-projectId="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+            </form>
+
+            <ul class="sortable-list project-gallery-sortable"
+                id="image-sortable"
+                data-sortable
+                data-sortable-form="image-reorder-form"
+                data-list-name="ProjectImages"
+                data-id-field="ImageId"
+                data-order-field="ReorderNumber">
+                @foreach (var image in images)
+                {
+                    <li class="sortable-item project-gallery-item" data-sortable-id="@image.ImageId">
+                        <span class="drag-handle" title="Перетащить"></span>
+                        <img src="~/@image.ImagePath" alt="Изображение @image.DisplayOrder" class="project-gallery-item__img" data-lightbox="project-gallery" />
+                        <span class="project-gallery-item__order">@image.DisplayOrder</span>
+                        <form asp-controller="ProjectImage" asp-action="DeleteImage"
+                              asp-route-projectId="@Model.Id" asp-route-imageId="@image.ImageId"
+                              method="post" class="inline-form"
+                              onsubmit="return confirm('Удалить это изображение?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="admin-btn admin-btn--danger admin-btn--sm">Удалить</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="admin-empty">В галерее пока нет изображений.</p>
+        }
+
+        <hr class="project-divider" />
+
+        <h3 class="project-subtitle">Добавить изображения</h3>
+        <form asp-controller="ProjectImage" asp-action="AddImages" asp-route-projectId="@Model.Id"
+              method="post" enctype="multipart/form-data" class="admin-form">
+            @Html.AntiForgeryToken()
+
+            <div class="admin-field">
+                <label class="admin-field__label" for="ImageFiles">Изображения</label>
+                <div class="image-dropzone" data-image-dropzone data-dropzone-multiple>
+                    <input type="file" id="ImageFiles" name="ImageFiles" class="image-dropzone__input" accept="image/*" multiple required />
+                    <div class="image-dropzone__content">
+                        <span class="image-dropzone__icon" aria-hidden="true">&#128247;</span>
+                        <p class="image-dropzone__text">
+                            Перетащите изображения сюда или
+                            <button type="button" class="image-dropzone__browse" data-dropzone-browse>выберите файлы</button>
+                        </p>
+                        <p class="image-dropzone__hint">Можно добавить сразу несколько файлов</p>
+                        <ul class="image-dropzone__filelist" data-dropzone-filelist hidden></ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-actions">
+                <button type="submit" class="admin-btn admin-btn--primary">Загрузить</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="admin-card">
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+              onsubmit="return confirm('Удалить проект «@Model.Title» вместе со всеми изображениями?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="admin-btn admin-btn--danger">Удалить проект</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+    <script src="~/js/shared/sortable-reorder.js" asp-append-version="true"></script>
+    <script src="~/js/shared/image-dropzone.js" asp-append-version="true"></script>
+}

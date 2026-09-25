@@ -1,0 +1,82 @@
+@model IEnumerable<CategoryWithProjectsAdminResponse>
+@{
+    ViewData["Title"] = "Проекты";
+    var categories = Model?.OrderBy(c => c.DisplayOrder).ToList() ?? new List<CategoryWithProjectsAdminResponse>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Project/projects.css" asp-append-version="true" />
+}
+
+<div class="admin-page project-page">
+    <div class="admin-page__header">
+        <div>
+            <h1 class="admin-page__title">Проекты</h1>
+            <p class="admin-page__subtitle">Проекты сгруппированы по категориям. Перетаскивайте внутри категории.</p>
+        </div>
+        <a asp-action="Create" class="admin-btn admin-btn--primary">Добавить проект</a>
+    </div>
+
+    @if (categories.Count == 0)
+    {
+        <div class="admin-card">
+            <p class="admin-empty">Проектов пока нет.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var category in categories)
+        {
+            var projects = category.Projects.OrderBy(p => p.DisplayOrder).ToList();
+
+            <section class="admin-card project-category-block">
+                <div class="project-category-block__header">
+                    <h2 class="admin-card__title">@category.CategoryName</h2>
+                    <span class="project-category-block__count">@projects.Count проект(ов)</span>
+                </div>
+
+                @if (projects.Count == 0)
+                {
+                    <p class="admin-empty">В этой категории пока нет проектов.</p>
+                }
+                else
+                {
+                    <p class="sortable-hint">Перетащите проекты только внутри категории «@category.CategoryName».</p>
+
+                    <form id="project-reorder-form-@category.CategoryId" asp-action="Reorder" method="post">
+                        @Html.AntiForgeryToken()
+                    </form>
+
+                    <ul class="sortable-list project-sortable"
+                        id="project-sortable-@category.CategoryId"
+                        data-sortable
+                        data-sortable-form="project-reorder-form-@category.CategoryId"
+                        data-list-name="ProjectsRequest"
+                        data-id-field="ProjectId"
+                        data-order-field="ReorderNumber">
+                        @foreach (var project in projects)
+                        {
+                            <li class="sortable-item project-item" data-sortable-id="@project.Id">
+                                <span class="drag-handle" title="Перетащить"></span>
+                                <img src="~/@project.MainImage" alt="@project.Title" class="project-item__thumb" data-lightbox="project-@project.Id" />
+                                <div class="project-item__info">
+                                    <a asp-action="Details" asp-route-id="@project.Id" class="project-item__title">@project.Title</a>
+                                    <span class="project-item__order">Порядок: @project.DisplayOrder</span>
+                                </div>
+                                <div class="project-item__actions">
+                                    <a asp-action="Details" asp-route-id="@project.Id" class="admin-btn admin-btn--outline admin-btn--sm">Открыть</a>
+                                    <a asp-action="Edit" asp-route-id="@project.Id" class="admin-btn admin-btn--outline admin-btn--sm">Изменить</a>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+    <script src="~/js/shared/sortable-reorder.js" asp-append-version="true"></script>
+}

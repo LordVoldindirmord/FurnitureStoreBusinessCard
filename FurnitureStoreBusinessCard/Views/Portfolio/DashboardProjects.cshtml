@@ -1,0 +1,57 @@
+@model BaseResponse<IEnumerable<CategoryWithProjectsResponse>>
+@{
+    ViewData["Title"] = "Портфолио";
+    var categories = Model.Data?.ToList() ?? new List<CategoryWithProjectsResponse>();
+    var error = ViewData["Error"] as string;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Portfolio/portfolio.css" asp-append-version="true" />
+}
+
+<div class="portfolio-page">
+    <section class="portfolio-hero">
+        <h1 class="portfolio-hero__title">Наши работы</h1>
+        <p class="portfolio-hero__subtitle">Мебель, собранная с вниманием к деталям и качеству</p>
+        <a asp-controller="Consultation" asp-action="Create" class="site-btn site-btn--primary portfolio-hero__btn">Заказать консультацию</a>
+    </section>
+
+    @if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="portfolio-alert portfolio-alert--error">@error</div>
+    }
+
+    @if (!Model.IsSuccess || categories.Count == 0)
+    {
+        <div class="portfolio-empty">
+            <p>Портфолио пока пусто. Загляните позже!</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var category in categories)
+        {
+            var projects = category.Projects.ToList();
+            if (projects.Count == 0) continue;
+
+            <section class="portfolio-category">
+                <h2 class="portfolio-category__title">@category.Name</h2>
+                <div class="portfolio-grid">
+                    @foreach (var project in projects)
+                    {
+                        <a asp-action="ProjectInfo" asp-route-id="@project.Id" class="portfolio-card">
+                            <img src="~/@project.MainImage" alt="@project.Title" class="portfolio-card__image" loading="lazy" />
+                            <div class="portfolio-card__body">
+                                <h3 class="portfolio-card__title">@project.Title</h3>
+                                @if (!string.IsNullOrWhiteSpace(project.ShortDescription))
+                                {
+                                    <p class="portfolio-card__text">@project.ShortDescription</p>
+                                }
+                            </div>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+    }
+</div>

@@ -1,0 +1,39 @@
+@model CategoryResponse
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Category/categories.css" asp-append-version="true" />
+}
+
+<div class="admin-page category-page">
+    <div class="admin-page__header">
+        <div>
+            <h1 class="admin-page__title">@Model.Name</h1>
+            <p class="admin-page__subtitle">Порядок: @Model.DisplayOrder · Проектов: @Model.ProjectsCount</p>
+        </div>
+        <div class="admin-actions">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="admin-btn admin-btn--outline">Изменить</a>
+            <a asp-action="GetAllCategories" class="admin-btn admin-btn--outline">К списку</a>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <h2 class="admin-card__title">Информация</h2>
+        <dl class="category-details">
+            <div class="category-details__row">
+                <dt>Название</dt>
+                <dd>@Model.Name</dd>
+            </div>
+            <div class="category-details__row">
+                <dt>Порядок отображения</dt>
+                <dd>@Model.DisplayOrder</dd>
+            </div>
+            <div class="category-details__row">
+                <dt>Количество проектов</dt>
+                <dd>@Model.ProjectsCount</dd>
+            </div>
+        </dl>
+    </div>
+</div>

@@ -1,0 +1,71 @@
+@model IEnumerable<CategoryResponse>
+@{
+    ViewData["Title"] = "Категории";
+    var categories = Model?.OrderBy(c => c.DisplayOrder).ToList() ?? new List<CategoryResponse>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Category/categories.css" asp-append-version="true" />
+}
+
+<div class="admin-page category-page">
+    <div class="admin-page__header">
+        <div>
+            <h1 class="admin-page__title">Категории</h1>
+            <p class="admin-page__subtitle">Управление категориями портфолио. Перетащите элементы для изменения порядка.</p>
+        </div>
+        <a asp-action="CreateCategory" class="admin-btn admin-btn--primary">Добавить категорию</a>
+    </div>
+
+    @if (categories.Count == 0)
+    {
+        <div class="admin-card">
+            <p class="admin-empty">Категорий пока нет. Создайте первую категорию.</p>
+        </div>
+    }
+    else
+    {
+        <div class="admin-card">
+            <p class="sortable-hint">Зажмите иконку слева и перетащите категорию в нужное место. Порядок сохранится автоматически.</p>
+
+            <form id="category-reorder-form" asp-action="Reorder" method="post">
+                @Html.AntiForgeryToken()
+            </form>
+
+            <ul class="sortable-list"
+                id="category-sortable"
+                data-sortable
+                data-sortable-form="category-reorder-form"
+                data-list-name="ReorderCategoryRequests"
+                data-id-field="CategoryId"
+                data-order-field="ReorderNumber">
+                @foreach (var category in categories)
+                {
+                    <li class="sortable-item category-item" data-sortable-id="@category.Id">
+                        <span class="drag-handle" title="Перетащить"></span>
+                        <div class="category-item__content">
+                            <span class="category-item__order">@category.DisplayOrder</span>
+                            <div class="category-item__info">
+                                <a asp-action="GetCategoryById" asp-route-id="@category.Id" class="category-item__name">@category.Name</a>
+                                <span class="category-item__meta">@category.ProjectsCount проект(ов)</span>
+                            </div>
+                        </div>
+                        <div class="category-item__actions">
+                            <a asp-action="Edit" asp-route-id="@category.Id" class="admin-btn admin-btn--outline admin-btn--sm">Изменить</a>
+                            <form asp-action="Delete" asp-route-id="@category.Id" method="post" class="inline-form"
+                                  onsubmit="return confirm('Удалить категорию «@category.Name» вместе со всеми проектами?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="admin-btn admin-btn--danger admin-btn--sm">Удалить</button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+    <script src="~/js/shared/sortable-reorder.js" asp-append-version="true"></script>
+}

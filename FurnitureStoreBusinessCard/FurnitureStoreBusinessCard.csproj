@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+    <PackageReference Include="Serilog.Sinks.Async" Version="2.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FurnitureStoreBusinessCard.DAL\FurnitureStoreBusinessCard.DAL.csproj" />
+    <ProjectReference Include="..\FurnitureStoreBusinessCard.Domain\FurnitureStoreBusinessCard.Domain.csproj" />
+    <ProjectReference Include="..\FurnitureStoreBusinessCard.Service\FurnitureStoreBusinessCard.Service.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,70 @@
+@model LoginRequest
+@{
+    ViewData["Title"] = "Вход";
+}
+
+<div class="auth-card auth-card--wide">
+    <div class="auth-card__header">
+        <span class="auth-card__badge">Личный кабинет</span>
+        <h1 class="auth-card__title">Вход</h1>
+        <p class="auth-card__subtitle">Войдите в личный кабинет мебельного магазина</p>
+    </div>
+
+    @if (TempData["Message"] is string message)
+    {
+        <div class="auth-alert auth-alert--success" role="alert">@message</div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="auth-alert auth-alert--error" role="alert">@error</div>
+    }
+
+    <div asp-validation-summary="ModelOnly" class="auth-summary"></div>
+
+    <form asp-action="Login" asp-controller="Auth" method="post" class="auth-form">
+        @Html.AntiForgeryToken()
+
+        <div class="auth-field">
+            <label asp-for="Email" class="auth-field__label"></label>
+            <input asp-for="Email" class="auth-input" autocomplete="email" placeholder="name@example.com" />
+            <span asp-validation-for="Email" class="auth-field__error"></span>
+        </div>
+
+        <div class="auth-field">
+            <label asp-for="Password" class="auth-field__label"></label>
+            <input asp-for="Password" class="auth-input" autocomplete="current-password" placeholder="Введите пароль" />
+            <span asp-validation-for="Password" class="auth-field__error"></span>
+        </div>
+
+        <div class="auth-checkbox">
+            <input asp-for="RememberMe" class="auth-checkbox__input" />
+            <label asp-for="RememberMe" class="auth-checkbox__label"></label>
+        </div>
+
+        <button type="submit" class="auth-submit">Войти</button>
+    </form>
+
+    <div class="auth-links">
+        <a asp-action="ForgotPassword" asp-controller="Auth" class="auth-link">Забыли пароль?</a>
+        <a asp-action="Registration" asp-controller="Auth" class="auth-link">Создать аккаунт</a>
+    </div>
+
+    <hr class="auth-divider" />
+
+    <h2 class="auth-secondary__title">Не пришло письмо подтверждения?</h2>
+    <form asp-action="ResendConfirmation" asp-controller="Auth" method="post" class="auth-form">
+        @Html.AntiForgeryToken()
+
+        <div class="auth-field">
+            <label for="ResendEmail" class="auth-field__label">Email</label>
+            <input id="ResendEmail" name="Email" type="email" class="auth-input" autocomplete="email" placeholder="name@example.com" required />
+        </div>
+
+        <button type="submit" class="auth-submit auth-submit--secondary">Отправить повторно</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

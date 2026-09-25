@@ -1,0 +1,94 @@
+@model RegisterRequest
+
+@{
+
+    ViewData["Title"] = "Регистрация";
+
+}
+
+
+
+<div class="auth-card">
+
+    <div class="auth-card__header">
+
+        <span class="auth-card__badge">Добро пожаловать</span>
+
+        <h1 class="auth-card__title">Регистрация</h1>
+
+        <p class="auth-card__subtitle">Создайте аккаунт для доступа к сервисам магазина</p>
+
+    </div>
+
+
+
+    <div asp-validation-summary="ModelOnly" class="auth-summary"></div>
+
+
+
+    <form asp-action="Registration" asp-controller="Auth" method="post" class="auth-form">
+
+        @Html.AntiForgeryToken()
+
+
+
+        <div class="auth-field">
+
+            <label asp-for="Email" class="auth-field__label"></label>
+
+            <input asp-for="Email" class="auth-input" autocomplete="email" placeholder="name@example.com" />
+
+            <span asp-validation-for="Email" class="auth-field__error"></span>
+
+        </div>
+
+
+
+        <div class="auth-field">
+
+            <label asp-for="Password" class="auth-field__label"></label>
+
+            <input asp-for="Password" class="auth-input" autocomplete="new-password" placeholder="Минимум 8 символов" />
+
+            <span asp-validation-for="Password" class="auth-field__error"></span>
+
+        </div>
+
+
+
+        <div class="auth-field">
+
+            <label asp-for="ConfirmPassword" class="auth-field__label"></label>
+
+            <input asp-for="ConfirmPassword" class="auth-input" autocomplete="new-password" placeholder="Повторите пароль" />
+
+            <span asp-validation-for="ConfirmPassword" class="auth-field__error"></span>
+
+        </div>
+
+
+
+        <button type="submit" class="auth-submit">Зарегистрироваться</button>
+
+    </form>
+
+
+
+    <p class="auth-footer-text">
+
+        Уже есть аккаунт?
+
+        <a asp-action="Login" asp-controller="Auth" class="auth-link">Войти</a>
+
+    </p>
+
+</div>
+
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+}
+

@@ -1,0 +1,70 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Сборщики мебели</title>
+    <link rel="stylesheet" href="~/css/site/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/shared/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/shared/lightbox.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/FurnitureStoreBusinessCard.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="site-body">
+    <div class="site-page">
+        <header class="site-header">
+            <nav class="site-nav">
+                <div class="site-nav__inner">
+                    <span class="site-brand">Портфолио</span>
+
+                    <div class="site-nav__links">
+                        <a class="site-nav__link" asp-controller="Portfolio" asp-action="DashboardProjects">Портфолио</a>
+                        <a class="site-nav__link" asp-controller="Consultation" asp-action="Create">Консультация</a>
+
+                        @if (User.IsInRole("admin") || User.IsInRole("manager"))
+                        {
+                            <span class="site-nav__divider"></span>
+                            <a class="site-nav__link" asp-controller="Category" asp-action="GetAllCategories">Категории</a>
+                            <a class="site-nav__link" asp-controller="Project" asp-action="Index">Проекты</a>
+                            <a class="site-nav__link" asp-controller="Consultation" asp-action="Index">Заявки</a>
+                        }
+
+                        @if (User.IsInRole("admin"))
+                        {
+                            <a class="site-nav__link" asp-controller="User" asp-action="Index">Пользователи</a>
+                        }
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a class="site-nav__link site-nav__link--muted" asp-controller="Auth" asp-action="LogOut">Выйти</a>
+                        }
+                        else
+                        {
+                            <a class="site-nav__link" asp-controller="Auth" asp-action="Login">Вход</a>
+                        }
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <div class="site-content">
+            <main class="site-main" role="main">
+                <partial name="_Alerts" />
+                @RenderBody()
+            </main>
+        </div>
+
+        <footer class="site-footer">
+            <div class="site-footer__inner">
+                &copy; @DateTime.Now.Year — Сборщики мебели
+            </div>
+        </footer>
+    </div>
+
+    <partial name="_ImageLightbox" />
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/shared/image-lightbox.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

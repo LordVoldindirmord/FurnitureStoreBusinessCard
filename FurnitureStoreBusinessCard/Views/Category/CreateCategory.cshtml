@@ -1,0 +1,40 @@
+@model CreateCategoryRequest
+@{
+    ViewData["Title"] = "Новая категория";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Category/categories.css" asp-append-version="true" />
+}
+
+<div class="admin-page category-page">
+    <div class="admin-page__header">
+        <div>
+            <h1 class="admin-page__title">Новая категория</h1>
+            <p class="admin-page__subtitle">Создание категории для группировки проектов</p>
+        </div>
+        <a asp-action="GetAllCategories" class="admin-btn admin-btn--outline">Отмена</a>
+    </div>
+
+    <div class="admin-card">
+        <div asp-validation-summary="ModelOnly" class="admin-summary"></div>
+
+        <form asp-action="CreateCategory" method="post" class="admin-form">
+            @Html.AntiForgeryToken()
+
+            <div class="admin-field">
+                <label asp-for="Name" class="admin-field__label"></label>
+                <input asp-for="Name" class="admin-input" placeholder="Например: Кухни" />
+                <span asp-validation-for="Name" class="admin-field__error"></span>
+            </div>
+
+            <div class="admin-actions">
+                <button type="submit" class="admin-btn admin-btn--primary">Создать</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

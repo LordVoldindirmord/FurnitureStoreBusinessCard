@@ -1,0 +1,1 @@
+﻿Scaffold-DbContext "Host=localhost;Port=5432;Database=FurnitureStore;Username=postgres;Password=1234;Include Error Detail=true" Npgsql.EntityFrameworkCore.PostgreSQL -OutputDir TempModels -ContextDir Context -Context FurnitureDbContext -Force
