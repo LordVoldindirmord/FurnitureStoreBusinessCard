@@ -1,4 +1,5 @@
 using FurnitureStoreBusinessCard.Extensions;
+using Microsoft.AspNetCore.HttpOverrides;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,7 +28,11 @@ var app = builder.Build();
 //    app.UseHsts();
 //}
 
-app.UseHttpsRedirection();
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
+
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
