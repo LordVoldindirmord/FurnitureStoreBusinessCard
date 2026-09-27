@@ -37,6 +37,8 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.UseStaticFiles(); // Без этого ошибка на деплое
+
 app.MapStaticAssets();
 app.MapGet("/", () => Results.Redirect("/portfolio"));
 app.MapControllerRoute(
