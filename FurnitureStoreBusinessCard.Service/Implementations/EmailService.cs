@@ -39,6 +39,11 @@ namespace FurnitureStoreBusinessCard.Service.Implementations
 
             using var client = new SmtpClient();
 
+            // Обход бага .NET на Linux: CRL-сервер недоступен для проверки,
+            // хотя сертификат и цепочка валидны (проверено через openssl).
+            // Отключаем только проверку списка отзыва, не саму валидацию сертификата.
+            client.CheckCertificateRevocation = false;
+
             try
             {
                 await client.ConnectAsync(host, port, MailKit.Security.SecureSocketOptions.StartTls);
